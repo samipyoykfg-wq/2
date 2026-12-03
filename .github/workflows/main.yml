@@ -1,0 +1,44 @@
+name: SSH VPS Session
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Update & Install SSH
+        run: |
+          sudo apt update -y
+          sudo apt install -y openssh-server curl tar
+
+      - name: Configure SSH
+        run: |
+          sudo mkdir -p /run/sshd
+          sudo sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config
+          sudo sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config
+          sudo sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+          echo "root:Root@2026" | sudo chpasswd
+          sudo service ssh restart
+
+      - name: Start SSH Tunnel with Pinggy
+        run: |
+          echo "=========================================="
+          echo "🚀 SSH VPS READY"
+          echo "=========================================="
+          echo "👤 User: root"
+          echo "🔐 Password: Root@2026"
+          echo "🌐 Host: سيظهر أدناه (a.pinggy.io)"
+          echo "🔌 Port: سيظهر أدناه"
+          echo "=========================================="
+          # pinggy TCP tunnel for SSH (free, no account needed)
+          ssh -o StrictHostKeyChecking=no -p 443 -R0:localhost:22 a.pinggy.io > /tmp/tunnel.log 2>&1 &
+          sleep 15
+          echo ""
+          echo "📡 Tunnel Info:"
+          cat /tmp/tunnel.log
+          echo ""
+          echo "⚠️  دور على 'tcp://' فـ /tmp/tunnel.log، غادي تلقى Host و Port"
+          sleep 21600
